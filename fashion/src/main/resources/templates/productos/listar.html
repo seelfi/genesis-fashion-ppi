@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Inventario Genesis Fashion</title>
+</head>
+<body>
+
+<h1>Inventario de Productos</h1>
+<a href="/productos/nuevo">Agregar nuevo producto</a>
+
+<!--
+    EQUIVALENTE AL LABORATORIO:
+    En JSF esto era h:inputText con f:ajax adentro:
+    <h:inputText value="#{bean.nombre}">
+        <f:ajax render="manufacturerTable" event="keyup"
+                listener="#{bean.nombreChangeListener}"/>
+    </h:inputText>
+
+    AQUÍ:
+    Un input normal de HTML dispara una función JavaScript
+    con el evento keyup, que llama al endpoint /buscar
+    y actualiza la tabla sin recargar la página.
+-->
+<label>Buscar por nombre:</label>
+<input type="text" id="campoBusqueda" placeholder="Escribe para filtrar..."/>
+
+<table border="1" id="tablaProductos">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Categoria</th>
+        <th>Talla</th>
+        <th>Color</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Acciones</th>
+    </tr>
+    <tr th:each="producto : ${productos}">
+        <td th:text="${producto.idProducto}"></td>
+        <td th:text="${producto.nombre}"></td>
+        <td th:text="${producto.categoria}"></td>
+        <td th:text="${producto.talla}"></td>
+        <td th:text="${producto.color}"></td>
+        <td th:text="${producto.precio}"></td>
+        <td th:text="${producto.stock}"></td>
+        <td>
+            <a th:href="@{/productos/editar/{id}(id=${producto.idProducto})}">Editar</a>
+            <a th:href="@{/productos/eliminar/{id}(id=${producto.idProducto})}">Eliminar</a>
+        </td>
+    </tr>
+</table>
+
+<script>
+    /*
+     * EQUIVALENTE AL LABORATORIO:
+     * En JSF el atributo event="keyup" del f:ajax manejaba esto automáticamente.
+     * Aquí lo hacemos manualmente con addEventListener, pero el concepto
+     * es idéntico: cada vez que el usuario escribe, se actualiza la tabla
+     * sin recargar la página completa.
+     */
+    document.getElementById("campoBusqueda").addEventListener("keyup", function () {
+        const nombre = this.value;
+
+        // fetch reemplaza la llamada Ajax de JSF
+        // render="tablaProductos" del lab equivale a actualizar el innerHTML aquí
+        fetch(`/productos/buscar?nombre=${nombre}`)
+            .then(response => response.json())
+            .then(productos => {
+                const tabla = document.getElementById("tablaProductos");
+
+                // Reconstruir filas manteniendo el encabezado
+                const encabezado = tabla.rows[0];
+                tabla.innerHTML = "";
+                tabla.appendChild(encabezado);
+
+                productos.forEach(p => {
+                    const fila = tabla.insertRow();
+                    fila.insertCell().textContent = p.idProducto;
+                    fila.insertCell().textContent = p.nombre;
+                    fila.insertCell().textContent = p.categoria;
+                    fila.insertCell().textContent = p.talla;
+                    fila.insertCell().textContent = p.color;
+                    fila.insertCell().textContent = p.precio;
+                    fila.insertCell().textContent = p.stock;
+
+                    // Agregar botones de acción
+                    const acciones = fila.insertCell();
+                    acciones.innerHTML = `
+                        <a href="/productos/editar/${p.idProducto}">Editar</a>
+                        <a href="/productos/eliminar/${p.idProducto}">Eliminar</a>
+                    `;
+                });
+            });
+    });
+</script>
+
+</body>
+</html>

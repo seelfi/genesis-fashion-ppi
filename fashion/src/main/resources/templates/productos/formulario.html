@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Producto - Genesis Fashion</title>
+</head>
+<body>
+
+<h1>Formulario de Producto</h1>
+
+<!--
+    EQUIVALENTE AL LABORATORIO:
+    En JSF esto era h:form con h:inputText vinculados al ManagedBean.
+    Aquí th:object y th:field vinculan el formulario al objeto Producto
+    que el Controller puso en el Model
+-->
+<form th:action="@{/productos/guardar}" th:object="${producto}" method="post">
+
+    <!-- Si el producto ya tiene ID significa que estamos editando -->
+    <input type="hidden" th:field="*{idProducto}"/>
+
+    <label>Nombre:</label>
+    <input type="text" th:field="*{nombre}"/><br/>
+
+    <label>Categoría:</label>
+    <input type="text" th:field="*{categoria}"/><br/>
+
+    <label>Talla:</label>
+    <input type="text" th:field="*{talla}"/><br/>
+
+    <label>Color:</label>
+    <input type="text" th:field="*{color}"/><br/>
+
+    <label>Precio:</label>
+    <input type="number" step="0.01" th:field="*{precio}"/><br/>
+
+    <label>Stock:</label>
+    <input type="number" th:field="*{stock}"/><br/>
+
+    <button type="submit">Guardar</button>
+    <a href="/productos">Cancelar</a>
+
+</form>
+
+</body>
+</html>
